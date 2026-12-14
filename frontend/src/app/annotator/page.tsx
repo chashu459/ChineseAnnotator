@@ -190,7 +190,7 @@ function TopToast({
   tone = "neutral",
 }: {
   message: string | null;
-  tone?: "neutral" | "success";
+  tone?: "neutral" | "success" | "error";
 }) {
   return (
     <div
@@ -202,7 +202,11 @@ function TopToast({
     >
       <div
         className={`rounded-full px-4 py-2 text-sm font-medium text-white shadow-lg backdrop-blur ${
-          tone === "success" ? "bg-emerald-700/90" : "bg-slate-950/85"
+          tone === "success"
+            ? "bg-emerald-700/90"
+            : tone === "error"
+              ? "bg-red-700/90"
+              : "bg-slate-950/85"
         }`}
       >
         {message ?? ""}
@@ -681,7 +685,7 @@ export default function AnnotatorPage() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [actionRailVisible, setActionRailVisible] = useState(true);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [toastTone, setToastTone] = useState<"neutral" | "success">("neutral");
+  const [toastTone, setToastTone] = useState<"neutral" | "success" | "error">("neutral");
   const lookupRequestId = useRef(0);
   const previousViewModeRef = useRef<ViewMode>("reader");
   // Guards the dev-only background provenance pass against stale responses
@@ -811,7 +815,7 @@ export default function AnnotatorPage() {
     };
   }, [viewMode]);
 
-  const showToast = useCallback((message: string, tone: "neutral" | "success" = "neutral") => {
+  const showToast = useCallback((message: string, tone: "neutral" | "success" | "error" = "neutral") => {
     setToastTone(tone);
     setToastMessage(message);
 
