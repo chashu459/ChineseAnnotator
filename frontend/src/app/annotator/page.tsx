@@ -65,11 +65,17 @@ type LookupTarget = {
 };
 
 // A/B testable disambiguation models: g2pM (stock), g2pW (BERT), g2pC (the
-// user's own fine-tuned g2pM weights).
-type AbModel = "g2pm" | "g2pw" | "g2pc";
+// user's own fine-tuned g2pM weights), llm (Ollama-based adjudicator).
+type AbModel = "g2pm" | "g2pw" | "g2pc" | "llm";
 
 function modelLabel(m: AbModel): string {
-  return m === "g2pw" ? "g2pW" : m === "g2pc" ? "g2pC" : "g2pM";
+  return m === "g2pw"
+    ? "g2pW"
+    : m === "g2pc"
+      ? "g2pC"
+      : m === "llm"
+        ? "LLM"
+        : "g2pM";
 }
 
 function segmentText(text: string) {
@@ -184,7 +190,7 @@ function TopToast({
   tone = "neutral",
 }: {
   message: string | null;
-  tone?: "neutral" | "success";
+  tone?: "neutral" | "success" | "error";
 }) {
   return (
     <div
@@ -196,7 +202,11 @@ function TopToast({
     >
       <div
         className={`rounded-full px-4 py-2 text-sm font-medium text-white shadow-lg backdrop-blur ${
-          tone === "success" ? "bg-emerald-700/90" : "bg-slate-950/85"
+          tone === "success"
+            ? "bg-emerald-700/90"
+            : tone === "error"
+              ? "bg-red-700/90"
+              : "bg-slate-950/85"
         }`}
       >
         {message ?? ""}
@@ -675,7 +685,7 @@ export default function AnnotatorPage() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [actionRailVisible, setActionRailVisible] = useState(true);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [toastTone, setToastTone] = useState<"neutral" | "success">("neutral");
+  const [toastTone, setToastTone] = useState<"neutral" | "success" | "error">("neutral");
   const lookupRequestId = useRef(0);
   const previousViewModeRef = useRef<ViewMode>("reader");
   // Guards the dev-only background provenance pass against stale responses
@@ -805,7 +815,7 @@ export default function AnnotatorPage() {
     };
   }, [viewMode]);
 
-  const showToast = useCallback((message: string, tone: "neutral" | "success" = "neutral") => {
+  const showToast = useCallback((message: string, tone: "neutral" | "success" | "error" = "neutral") => {
     setToastTone(tone);
     setToastMessage(message);
 
@@ -1897,7 +1907,7 @@ export default function AnnotatorPage() {
             </span>
             <span className="flex items-center gap-1">
               <span className="text-slate-400">model:</span>
-              {(["g2pm", "g2pw", "g2pc"] as const).map((m) => (
+              {(["g2pm", "g2pw", "g2pc", "llm"] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
